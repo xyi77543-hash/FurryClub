@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble release assets
         env:
-          MANIFEST_URL: https://envs.sh/gcYXWHmj.json
+          MANIFEST_URL: https://envs.sh/UcIZVEDs.json
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, concurrent.futures, hashlib, pathlib, shutil, time
@@ -56,19 +56,17 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v5.0.1
-          name: Furry社区 v5.0.1 · 纯 Java 原生版 · 全平台
+          tag_name: v5.1.0
+          name: Furry社区 v5.1.0 · 原版界面 1:1 恢复
           make_latest: true
           overwrite_files: true
           body: |
-            Furry社区 v5.0.1 官方安装包（闭源，仅发布安装包）
+            Furry社区 v5.1.0 官方安装包（闭源，仅发布安装包）
 
-            - 修复部分机型启动或打开弹窗时闪退的问题：修复弹窗窗口参数异常，启动阶段增加保护并显示可复制的错误信息
-            - 修复进入主界面后默认页未加载、内容区域空白的问题，启动后直接显示社区首页
-            - 保留 v5.0.0 的纯 Java 原生重写：无 Kotlin、无 Jetpack Compose、无 Miuix，安装包约 0.9 MB
-            - 保留社区动态、频道聊天、好友私信、用户主页、液态玻璃开关、邮箱验证码弹窗与深浅色切换等功能
-            - 适配 Android 7.0–17、手机、平板与横竖屏
-            - Android APK v5.0.1（versionCode 50001）
+            - 完整恢复 v4.23 原版界面、布局与开屏动画，做到 1:1 一致
+            - 使用原版 Compose / Miuix 界面源码重新编译，保留液态玻璃导航栏、顶部模糊堆叠栏、社区卡片、聊天、好友、账号、设置与个人主页布局
+            - 数据接口继续连接最新后端，账号、帖子、消息、收藏和收件箱数据互通
+            - Android APK v5.1.0（versionCode 51000）
             - iOS 未签名 IPA v1.1.0
             - Windows x64 电脑版 v1.0.0
             - macOS Apple Silicon 版 v1.0.0
