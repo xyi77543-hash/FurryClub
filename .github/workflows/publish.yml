@@ -1,0 +1,96 @@
+name: Publish FurryClub Site and Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: furryclub-publish
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble release assets
+        env:
+          MANIFEST_URL: https://envs.sh/oLbFCorn.json
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, concurrent.futures, hashlib, pathlib, shutil, time
+          manifest = json.load(urllib.request.urlopen(os.environ['MANIFEST_URL'], timeout=60))
+          out_dir = pathlib.Path('dist'); out_dir.mkdir(exist_ok=True)
+          for filename, urls in manifest['files'].items():
+              print('assemble', filename, len(urls), 'parts', flush=True)
+              tmpdir = pathlib.Path('/tmp') / ('furry-' + filename.replace('.', '_'))
+              if tmpdir.exists(): shutil.rmtree(tmpdir)
+              tmpdir.mkdir(parents=True)
+              tasks = [(i, u) for i, u in enumerate(urls)]
+              def dl(t):
+                  idx, url = t
+                  p = tmpdir / f'{idx:04d}.part'
+                  for attempt in range(5):
+                      try:
+                          with urllib.request.urlopen(url, timeout=90) as r, open(p, 'wb') as f:
+                              while True:
+                                  b = r.read(1024 * 256)
+                                  if not b: break
+                                  f.write(b)
+                          if p.stat().st_size > 0: return
+                      except Exception:
+                          if attempt == 4: raise
+                          time.sleep(1 + attempt)
+              with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+                  list(ex.map(dl, tasks))
+              out = out_dir / filename
+              with open(out, 'wb') as w:
+                  for i in range(len(urls)):
+                      w.write((tmpdir / f'{i:04d}.part').read_bytes())
+              print(filename, out.stat().st_size, hashlib.sha256(out.read_bytes()).hexdigest(), flush=True)
+          PY
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v4.20.0
+          name: Furry社区 v4.20.0 · FurryClub 全平台
+          make_latest: true
+          overwrite_files: true
+          body: |
+            Furry社区 v4.20.0 官方安装包（闭源，仅发布安装包）
+
+            - Android APK v4.20.0
+            - iOS 未签名 IPA v1.1.0
+            - Windows x64 电脑版 v1.0.0
+            - macOS Apple Silicon 版 v1.0.0
+            - macOS Intel 版 v1.0.0
+          files: dist/*
+
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare site files
+        run: |
+          mkdir -p site
+          curl -fsSL --retry 5 --retry-delay 2 "https://envs.sh/qC740SLC.html" -o site/index.html
+          curl -fsSL --retry 5 --retry-delay 2 "https://envs.sh/6BwWR2Hc.json" -o site/release.json
+          curl -fsSL --retry 5 --retry-delay 2 "https://furry-server-production-c2e28f97.up.railway.app/site/icon.png" -o site/icon.png
+          test -s site/index.html && test -s site/release.json && test -s site/icon.png
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+      - id: deployment
+        uses: actions/deploy-pages@v4
