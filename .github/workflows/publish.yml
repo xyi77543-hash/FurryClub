@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble release assets
         env:
-          MANIFEST_URL: https://envs.sh/UcIZVEDs.json
+          MANIFEST_URL: https://envs.sh/FLpVmxni.json
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, concurrent.futures, hashlib, pathlib, shutil, time
@@ -56,17 +56,20 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v5.1.0
-          name: Furry社区 v5.1.0 · 原版界面 1:1 恢复
+          tag_name: v5.2.0
+          name: Furry社区 v5.2.0 · 多语言智能融合版
           make_latest: true
           overwrite_files: true
           body: |
-            Furry社区 v5.1.0 官方安装包（闭源，仅发布安装包）
+            Furry社区 v5.2.0 官方安装包（闭源，仅发布安装包）
 
-            - 完整恢复 v4.23 原版界面、布局与开屏动画，做到 1:1 一致
-            - 使用原版 Compose / Miuix 界面源码重新编译，保留液态玻璃导航栏、顶部模糊堆叠栏、社区卡片、聊天、好友、账号、设置与个人主页布局
-            - 数据接口继续连接最新后端，账号、帖子、消息、收藏和收件箱数据互通
-            - Android APK v5.1.0（versionCode 51000）
+            - Java + Kotlin + Python 多语言融合服务端：Java 负责核心业务与实时接口，Python 智能服务负责推荐、搜索与内容安全审核
+            - 社区信息流智能排序：新鲜度、互动热度、关注关系与作者多样性综合排序，置顶帖优先
+            - 新增热门话题榜：社区页实时展示热门标签，点击即可筛选同话题帖子
+            - 服务端新增智能内容审核：自动识别垃圾广告、辱骂、成人及危险内容
+            - 延迟专项优化：状态异步合并落盘、rev 未变化直接命中缓存、JSON gzip 压缩、线程池扩容至 48、远端角色同步降频
+            - 界面保持原版 Compose / Miuix 风格与开屏动画 1:1，仅新增热门话题行
+            - Android APK v5.2.0（versionCode 52000）
             - iOS 未签名 IPA v1.1.0
             - Windows x64 电脑版 v1.0.0
             - macOS Apple Silicon 版 v1.0.0
